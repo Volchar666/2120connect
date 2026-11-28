@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2120 Connect — Знакомства Школы №2120</title>
-    <script src="https://telegram.org"></script>
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -25,13 +24,26 @@
 
         .container { flex: 1; padding: 15px; max-width: 450px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; }
 
+        /* Переключение вкладок без JS (работает везде) */
+        input[name="nav-tabs"] { display: none; }
         .tabs { display: flex; background: #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 15px; }
-        .tab { flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--text-sec); transition: 0.2s; }
-        .tab.active { background: var(--card-bg); color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tab-label { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--text-sec); transition: 0.2s; user-select: none; }
 
-        .card { background: var(--card-bg); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.08); flex: 1; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
-        .card-img { height: 260px; background: linear-gradient(135deg, #60a5fa, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; }
-        .badge-building { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 12px; backdrop-filter: blur(4px); }
+        #radio-feed:checked ~ .tabs label[for="radio-feed"],
+        #radio-profile:checked ~ .tabs label[for="radio-profile"] {
+            background: var(--card-bg);
+            color: var(--text-main);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .screen { display: none; flex-direction: column; flex: 1; }
+        #radio-feed:checked ~ #view-feed { display: flex; }
+        #radio-profile:checked ~ #view-profile { display: flex; }
+
+        /* Карточки */
+        .card { background: var(--card-bg); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .card-img { height: 240px; background: linear-gradient(135deg, #60a5fa, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; }
+        .badge-building { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 12px; }
         
         .card-info { padding: 20px; }
         .card-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
@@ -48,16 +60,16 @@
         .interest { background: #f1f5f9; color: var(--text-main); font-size: 12px; padding: 5px 10px; border-radius: 15px; }
 
         .actions { display: flex; justify-content: center; gap: 25px; padding: 20px 0; }
-        .btn-action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.15s; display: flex; align-items: center; justify-content: center; }
-        .btn-action:active { transform: scale(0.9); }
+        .btn-action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; }
         .btn-skip { background: #fff; color: #ef4444; }
         .btn-like { background: var(--primary); color: #fff; }
 
-        .form-group { margin-bottom: 15px; }
+        /* Форма */
+        .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
-        .btn-save { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
-        .btn-edit { width: 100%; padding: 10px; background: #e2e8f0; color: var(--text-main); border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff; }
+        .btn-save { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        .btn-edit { width: 100%; padding: 11px; background: #e2e8f0; color: var(--text-main); border: none; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; }
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
         .modal-content { background: #fff; padding: 25px; border-radius: 20px; text-align: center; max-width: 340px; width: 100%; }
@@ -65,7 +77,6 @@
         .modal-content p { font-size: 14px; color: var(--text-sec); margin-bottom: 20px; }
         .tg-link { display: block; background: #2aabee; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 600; margin-bottom: 10px; }
         .btn-close { background: none; border: none; color: var(--text-sec); font-size: 13px; cursor: pointer; }
-        
         .hidden { display: none !important; }
     </style>
 </head>
@@ -77,23 +88,40 @@
 </header>
 
 <div class="container">
+    <!-- Радио-кнопки для надежного переключения экранов -->
+    <input type="radio" name="nav-tabs" id="radio-feed" checked>
+    <input type="radio" name="nav-tabs" id="radio-profile">
+
     <div class="tabs">
-        <div class="tab active" id="tab-feed" onclick="switchTab('feed')">Анкеты</div>
-        <div class="tab" id="tab-profile" onclick="switchTab('profile')">Моя анкета</div>
+        <label for="radio-feed" class="tab-label">Анкеты</label>
+        <label for="radio-profile" class="tab-label">Моя анкета</label>
     </div>
 
-    <!-- Экран ленты -->
-    <div id="view-feed">
-        <div class="card" id="card-container"></div>
+    <!-- ЭКРАН 1: Лента анкет -->
+    <div id="view-feed" class="screen">
+        <div class="card" id="card-container">
+            <!-- Запасная карточка, если JS отключен -->
+            <div class="card-img">
+                <span>🎨</span>
+                <div class="badge-building">📍 ШОП-2</div>
+            </div>
+            <div class="card-info">
+                <div class="card-header">
+                    <span class="card-name">Алина</span>
+                    <span class="card-grade">10 «А»</span>
+                </div>
+                <span class="goal-tag goal-friend">🤝 Ищу друзей</span>
+                <p class="card-bio">Ищу компанию ходить после уроков в кофейню или готовиться к общаге.</p>
+            </div>
+        </div>
         <div class="actions" id="action-buttons">
-            <button class="btn-action btn-skip" onclick="nextProfile(false)">✖</button>
-            <button class="btn-action btn-like" onclick="nextProfile(true)">❤</button>
+            <button type="button" class="btn-action btn-skip" onclick="nextProfile(false)">✖</button>
+            <button type="button" class="btn-action btn-like" onclick="nextProfile(true)">❤</button>
         </div>
     </div>
 
-    <!-- Экран создания/редактирования анкеты -->
-    <div id="view-profile" class="hidden">
-        <!-- Форма заполнения -->
+    <!-- ЭКРАН 2: Моя анкета -->
+    <div id="view-profile" class="screen">
         <div class="card" id="profile-form" style="padding: 20px;">
             <div class="form-group">
                 <label>Твоё имя *</label>
@@ -135,13 +163,12 @@
                 <label>Твой @username в Telegram *</label>
                 <input type="text" id="my-tg" placeholder="@username">
             </div>
-            <button class="btn-save" onclick="saveProfile()">Создать анкету</button>
+            <button type="button" class="btn-save" onclick="saveProfile()">Создать анкету</button>
         </div>
 
-        <!-- Предпросмотр готовой анкеты -->
         <div id="profile-preview" class="hidden">
             <div class="card" id="my-card-preview"></div>
-            <button class="btn-edit" onclick="editProfile()">✏️ Редактировать анкету</button>
+            <button type="button" class="btn-edit" onclick="editProfile()">✏️ Редактировать анкету</button>
         </div>
     </div>
 </div>
@@ -152,24 +179,19 @@
         <h2>🎉 Взаимный лайк!</h2>
         <p id="match-text">Вы понравились друг другу!</p>
         <a href="#" id="match-tg-btn" target="_blank" class="tg-link">Написать в Telegram</a>
-        <button class="btn-close" onclick="closeModal()">Продолжить смотреть анкеты</button>
+        <button type="button" class="btn-close" onclick="closeModal()">Продолжить смотреть анкеты</button>
     </div>
 </div>
 
 <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.expand();
-    }
-
     const profiles = [
-        { name: "Алина", grade: "10 «А»", building: "ШОП-2", goal: "friend", emoji: "🎨", bio: "Ищу компанию ходить после уроков в кофейню или готовиться к общаге.", interests: ["Рисование", "Кофе", "ЕГЭ"], tg: "alina_2120" },
-        { name: "Максим", grade: "11 «Б»", building: "ШОП-1", goal: "love", emoji: "🏀", bio: "Играю за школьную сборную по баскетболу. Буду рад познакомиться с хорошей девушкой.", interests: ["Баскетбол", "Музыка", "Игры"], tg: "max_basket" },
-        { name: "Соня", grade: "9 «В»", building: "ШОП-4", goal: "chat", emoji: "🎧", bio: "Скучно на переменах, давайте общаться и кидать друг другу мемы!", interests: ["Сериалы", "K-pop", "Прогулки"], tg: "sonya_chat" },
-        { name: "Даня", grade: "10 «Г»", building: "ШОП-3", goal: "friend", emoji: "💻", bio: "Учусь в ИТ-классе. Ищу тиммейтов в CS2 или просто ребят из нашего корпуса.", interests: ["Программирование", "CS2", "Кино"], tg: "danya_it" }
-    ];
-
-    const goalLabels = {
-        love: { text: "❤️ Ищу вторую половинку", class: "goal-love" },
+{ name: "Алина", grade: "10 «А»", building: "ШОП-2", goal: "friend", emoji: "🎨", bio: "Ищу компанию ходить после уроков в кофейню или готовиться к общаге.", interests: ["Рисование", "Кофе", "ЕГЭ"], tg: "alina_2120" },
+{ name: "Максим", grade: "11 «Б»", building: "ШОП-1", goal: "love", emoji: "🏀", bio: "Играю за школьную сборную по баскетболу. Буду рад познакомиться с хорошей девушкой.", interests: ["Баскетбол", "Музыка", "Игры"], tg: "max_basket" },
+{ name: "Соня", grade: "9 «В»", building: "ШОП-4", goal: "chat", emoji: "🎧", bio: "Скучно на переменах, давайте общаться и кидать друг другу мемы!", interests: ["Сериалы", "K-pop", "Прогулки"], tg: "sonya_chat" },
+{ name: "Даня", grade: "10 «Г»", building: "ШОП-3", goal: "friend", emoji: "💻", bio: "Учусь в ИТ-классе. Ищу тиммейтов в CS2 или просто ребят из нашего корпуса.", interests: ["Программирование", "CS2", "Кино"], tg: "danya_it" }
+];
+const goalLabels = {
+love: { text: "❤️ Ищу вторую половинку", class: "goal-love" },
 friend: { text: "🤝 Ищу друзей", class: "goal-friend" },
 chat: { text: "💬 Просто пообщаться", class: "goal-chat" }
 };
@@ -218,25 +240,11 @@ renderCard();
 function closeModal() {
 document.getElementById('match-modal').style.display = 'none';
 }
-function switchTab(tab) {
-document.getElementById('tab-feed').classList.remove('active');
-document.getElementById('tab-profile').classList.remove('active');
-if (tab === 'feed') {
-document.getElementById('tab-feed').classList.add('active');
-document.getElementById('view-feed').classList.remove('hidden');
-document.getElementById('view-profile').classList.add('hidden');
-} else {
-document.getElementById('tab-profile').classList.add('active');
-document.getElementById('view-feed').classList.add('hidden');
-document.getElementById('view-profile').classList.remove('hidden');
-loadMyProfile();
-}
-}
 function saveProfile() {
 const name = document.getElementById('my-name').value.trim();
 const tg = document.getElementById('my-tg').value.trim();
 if (!name || !tg) {
-alert("Пожалуйста, заполни имя и свой @username в Telegram!");
+alert("Заполни имя и свой @username в Telegram!");
 return;
 }
 const myData = {
@@ -247,18 +255,15 @@ goal: document.getElementById('my-goal').value,
 bio: document.getElementById('my-bio').value.trim() || "Ученик Школы №2120",
 tg: tg
 };
+try {
 localStorage.setItem('profile_2120', JSON.stringify(myData));
-loadMyProfile();
+} catch (e) {}
+showPreview(myData);
 }
-function loadMyProfile() {
-const saved = localStorage.getItem('profile_2120');
-const form = document.getElementById('profile-form');
-const preview = document.getElementById('profile-preview');
-if (saved) {
-const p = JSON.parse(saved);
+function showPreview(p) {
 const g = goalLabels[p.goal];
-form.classList.add('hidden');
-preview.classList.remove('hidden');
+document.getElementById('profile-form').classList.add('hidden');
+document.getElementById('profile-preview').classList.remove('hidden');
 document.getElementById('my-card-preview').innerHTML = `
 
 😎
@@ -273,22 +278,13 @@ ${g.text}
 ${p.bio}
 Telegram: ${p.tg}
 `;
-} else {
-form.classList.remove('hidden');
-preview.classList.add('hidden');
-}
 }
 function editProfile() {
-const saved = JSON.parse(localStorage.getItem('profile_2120'));
-if (saved) {
-document.getElementById('my-name').value = saved.name;
-document.getElementById('my-grade').value = saved.grade;
-document.getElementById('my-building').value = saved.building;
-document.getElementById('my-goal').value = saved.goal;
-document.getElementById('my-bio').value = saved.bio;
-document.getElementById('my-tg').value = saved.tg;
-}
 document.getElementById('profile-form').classList.remove('hidden');
 document.getElementById('profile-preview').classList.add('hidden');
 }
+try {
+const saved = localStorage.getItem('profile_2120');
+if (saved) showPreview(JSON.parse(saved));
+} catch (e) {}
 renderCard();
