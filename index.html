@@ -24,7 +24,10 @@
 
         .container { flex: 1; padding: 15px; max-width: 450px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; }
 
-        /* Переключение вкладок без JS (работает везде) */
+        /* Предупреждение если JS заблокирован */
+        .js-warning { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 12px; font-size: 13px; margin-bottom: 15px; text-align: center; line-height: 1.4; }
+
+        /* Переключение вкладок */
         input[name="nav-tabs"] { display: none; }
         .tabs { display: flex; background: #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 15px; }
         .tab-label { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--text-sec); transition: 0.2s; user-select: none; }
@@ -88,7 +91,12 @@
 </header>
 
 <div class="container">
-    <!-- Радио-кнопки для надежного переключения экранов -->
+    <!-- Это окно исчезнет автоматически, если браузер разрешил работу кнопок -->
+    <div id="js-check" class="js-warning">
+        ⚠️ <b>Кнопки заблокированы устройством!</b><br>
+        Вы открыли файл во встроенном просмотрщике. Чтобы заработали лайки и анкета, откройте этот файл через <b>Google Chrome / Safari</b> или загрузите на сайт.
+    </div>
+
     <input type="radio" name="nav-tabs" id="radio-feed" checked>
     <input type="radio" name="nav-tabs" id="radio-profile">
 
@@ -99,24 +107,10 @@
 
     <!-- ЭКРАН 1: Лента анкет -->
     <div id="view-feed" class="screen">
-        <div class="card" id="card-container">
-            <!-- Запасная карточка, если JS отключен -->
-            <div class="card-img">
-                <span>🎨</span>
-                <div class="badge-building">📍 ШОП-2</div>
-            </div>
-            <div class="card-info">
-                <div class="card-header">
-                    <span class="card-name">Алина</span>
-                    <span class="card-grade">10 «А»</span>
-                </div>
-                <span class="goal-tag goal-friend">🤝 Ищу друзей</span>
-                <p class="card-bio">Ищу компанию ходить после уроков в кофейню или готовиться к общаге.</p>
-            </div>
-        </div>
+        <div class="card" id="card-container"></div>
         <div class="actions" id="action-buttons">
-            <button type="button" class="btn-action btn-skip" onclick="nextProfile(false)">✖</button>
-            <button type="button" class="btn-action btn-like" onclick="nextProfile(true)">❤</button>
+            <button type="button" class="btn-action btn-skip" id="btn-dislike">✖</button>
+            <button type="button" class="btn-action btn-like" id="btn-like">❤</button>
         </div>
     </div>
 
@@ -145,6 +139,7 @@
                     <option value="ШОП-3">ШОП-3</option>
                     <option value="ШОП-4">ШОП-4</option>
                     <option value="ШОП-5">ШОП-5</option>
+                    <option value="ШОП-6">ШОП-6</option>
                 </select>
             </div>
             <div class="form-group">
@@ -163,12 +158,12 @@
                 <label>Твой @username в Telegram *</label>
                 <input type="text" id="my-tg" placeholder="@username">
             </div>
-            <button type="button" class="btn-save" onclick="saveProfile()">Создать анкету</button>
+            <button type="button" class="btn-save" id="btn-save-profile">Создать анкету</button>
         </div>
 
         <div id="profile-preview" class="hidden">
             <div class="card" id="my-card-preview"></div>
-            <button type="button" class="btn-edit" onclick="editProfile()">✏️ Редактировать анкету</button>
+            <button type="button" class="btn-edit" id="btn-edit-profile">✏️ Редактировать анкету</button>
         </div>
     </div>
 </div>
@@ -179,14 +174,18 @@
         <h2>🎉 Взаимный лайк!</h2>
         <p id="match-text">Вы понравились друг другу!</p>
         <a href="#" id="match-tg-btn" target="_blank" class="tg-link">Написать в Telegram</a>
-        <button type="button" class="btn-close" onclick="closeModal()">Продолжить смотреть анкеты</button>
+        <button type="button" class="btn-close" id="btn-close-modal">Продолжить смотреть анкеты</button>
     </div>
 </div>
 
 <script>
-    const profiles = [
+    // Прячем предупреждение, так как JS успешно запустился
+    document.getElementById('js-check').style.display = 'none';
+
+const profiles = [
 { name: "Алина", grade: "10 «А»", building: "ШОП-2", goal: "friend", emoji: "🎨", bio: "Ищу компанию ходить после уроков в кофейню или готовиться к общаге.", interests: ["Рисование", "Кофе", "ЕГЭ"], tg: "alina_2120" },
 { name: "Максим", grade: "11 «Б»", building: "ШОП-1", goal: "love", emoji: "🏀", bio: "Играю за школьную сборную по баскетболу. Буду рад познакомиться с хорошей девушкой.", interests: ["Баскетбол", "Музыка", "Игры"], tg: "max_basket" },
+{ name: "Кира", grade: "9 «Г»", building: "ШОП-6", goal: "friend", emoji: "📚", bio: "Из ШОП-6! Ищу с кем погулять после уроков или поболтать на переменах.", interests: ["Книги", "Прогулки", "Музыка"], tg: "kira_shop6" },
 { name: "Соня", grade: "9 «В»", building: "ШОП-4", goal: "chat", emoji: "🎧", bio: "Скучно на переменах, давайте общаться и кидать друг другу мемы!", interests: ["Сериалы", "K-pop", "Прогулки"], tg: "sonya_chat" },
 { name: "Даня", grade: "10 «Г»", building: "ШОП-3", goal: "friend", emoji: "💻", bio: "Учусь в ИТ-классе. Ищу тиммейтов в CS2 или просто ребят из нашего корпуса.", interests: ["Программирование", "CS2", "Кино"], tg: "danya_it" }
 ];
@@ -237,10 +236,12 @@ document.getElementById('match-modal').style.display = 'flex';
 currentIndex++;
 renderCard();
 }
-function closeModal() {
+document.getElementById('btn-dislike').addEventListener('click', () => nextProfile(false));
+document.getElementById('btn-like').addEventListener('click', () => nextProfile(true));
+document.getElementById('btn-close-modal').addEventListener('click', () => {
 document.getElementById('match-modal').style.display = 'none';
-}
-function saveProfile() {
+});
+document.getElementById('btn-save-profile').addEventListener('click', () => {
 const name = document.getElementById('my-name').value.trim();
 const tg = document.getElementById('my-tg').value.trim();
 if (!name || !tg) {
@@ -259,7 +260,7 @@ try {
 localStorage.setItem('profile_2120', JSON.stringify(myData));
 } catch (e) {}
 showPreview(myData);
-}
+});
 function showPreview(p) {
 const g = goalLabels[p.goal];
 document.getElementById('profile-form').classList.add('hidden');
@@ -279,10 +280,10 @@ ${p.bio}
 Telegram: ${p.tg}
 `;
 }
-function editProfile() {
+document.getElementById('btn-edit-profile').addEventListener('click', () => {
 document.getElementById('profile-form').classList.remove('hidden');
 document.getElementById('profile-preview').classList.add('hidden');
-}
+});
 try {
 const saved = localStorage.getItem('profile_2120');
 if (saved) showPreview(JSON.parse(saved));
