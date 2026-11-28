@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2120 Connect — Знакомства Школы №2120</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --text-main: #1e293b;
+            --text-sec: #64748b;
+            --love: #ec4899;
+            --friend: #10b981;
+            --chat: #8b5cf6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-color); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        header { background: var(--card-bg); padding: 15px 20px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 10; }
+        header h1 { font-size: 18px; font-weight: 700; color: var(--primary); }
+        header p { font-size: 12px; color: var(--text-sec); }
+
+        .container { flex: 1; padding: 15px; max-width: 450px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; }
+
+        /* Вкладки навигации */
+        .tabs { display: flex; background: #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 15px; }
+        .tab { flex: 1; text-align: center; padding: 8px; font-size: 13px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--text-sec); transition: 0.2s; }
+        .tab.active { background: var(--card-bg); color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Карточка анкеты */
+        .card { background: var(--card-bg); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.08); flex: 1; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+        .card-img { height: 280px; background: linear-gradient(135deg, #60a5fa, #3b82f6); display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; }
+        .badge-building { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 12px; backdrop-filter: blur(4px); }
+        
+        .card-info { padding: 20px; }
+        .card-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+        .card-name { font-size: 22px; font-weight: 700; }
+        .card-grade { font-size: 15px; color: var(--primary); font-weight: 600; background: #eff6ff; padding: 3px 10px; border-radius: 8px; }
+        
+        .goal-tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; color: #fff; }
+        .goal-love { background: var(--love); }
+        .goal-friend { background: var(--friend); }
+        .goal-chat { background: var(--chat); }
+
+        .card-bio { font-size: 14px; line-height: 1.5; color: var(--text-sec); margin-bottom: 15px; }
+        .interests { display: flex; flex-wrap: wrap; gap: 6px; }
+        .interest { background: #f1f5f9; color: var(--text-main); font-size: 12px; padding: 5px 10px; border-radius: 15px; }
+
+        /* Кнопки действий */
+        .actions { display: flex; justify-content: center; gap: 25px; padding: 20px 0; }
+        .btn-action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.15s; display: flex; align-items: center; justify-content: center; }
+        .btn-action:active { transform: scale(0.9); }
+        .btn-skip { background: #fff; color: #ef4444; }
+        .btn-like { background: var(--primary); color: #fff; }
+
+        /* Форма профиля */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+        .btn-save { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+        /* Модальное окно мэтча */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 20px; text-align: center; max-width: 340px; width: 100%; }
+        .modal-content h2 { color: var(--primary); margin-bottom: 10px; }
+        .modal-content p { font-size: 14px; color: var(--text-sec); margin-bottom: 20px; }
+        .tg-link { display: block; background: #2aabee; color: #fff; text-decoration: none; padding: 12px; border-radius: 12px; font-weight: 600; margin-bottom: 10px; }
+        .btn-close { background: none; border: none; color: var(--text-sec); font-size: 13px; cursor: pointer; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏫 2120 Connect</h1>
+    <p>Закрытое сообщество Школы №2120</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('feed')">Анкеты</div>
+        <div class="tab" onclick="switchTab('profile')">Моя анкета</div>
+    </div>
+
+    <!-- Экран ленты -->
+    <div id="view-feed">
+        <div class="card" id="card-container"></div>
+        <div class="actions" id="action-buttons">
+            <button class="btn-action btn-skip" onclick="nextProfile(false)">✖</button>
+            <button class="btn-action btn-like" onclick="nextProfile(true)">❤</button>
+        </div>
+    </div>
+
+    <!-- Экран создания/редактирования анкеты -->
+    <div id="view-profile" class="hidden">
+        <div class="card" style="padding: 20px;">
+            <div class="form-group">
+                <label>Твоё имя</label>
+                <input type="text" id="my-name" placeholder="Например, Артём">
+            </div>
+            <div class="form-group">
+                <label>Класс</label>
+                <select id="my-grade">
+                    <option value="7 класс">7 класс</option>
+                    <option value="8 класс">8 класс</option>
+                    <option value="9 класс">9 класс</option>
+                    <option value="10 класс">10 класс</option>
+                    <option value="11 класс">11 класс</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Корпус (ШОП)</label>
+                <select id="my-building">
+                    <option value="ШОП-1">ШОП-1</option>
+                    <option value="ШОП-2">ШОП-2</option>
+                    <option value="ШОП-3">ШОП-3</option>
+                    <option value="ШОП-4">ШОП-4</option>
+                    <option value="ШОП-5">ШОП-5</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Кого ищешь?</label>
+                <select id="my-goal">
+                    <option value="friend">Найти друзей</option>
+                    <option value="love">Вторую половинку</option>
+                    <option value="chat">Просто пообщаться</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>О себе и интересы</label>
+                <textarea id="my-bio" rows="3" placeholder="Готовлюсь к ЕГЭ, играю в волейбол, люблю гулять в парке Филатов Луг..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Твой @username в Telegram</label>
+                <input type="text" id="my-tg" placeholder="@username">
+            </div>
+            <button class="btn-save" onclick="saveProfile()">Сохранить анкету</button>
+        </div>
+    </div>
+</div>
+
+<!-- Окно взаимной симпатии -->
+<div class="modal" id="match-modal">
+    <div class="modal-content">
+        <h2>🎉 Взаимный лайк!</h2>
+        <p id="match-text">Вы понравились друг другу! Напиши первым, пока не прозвенел звонок.</p>
+        <a href="#" id="match-tg-btn" target="_blank" class="tg-link">Написать в Telegram</a>
+        <button class="btn-close" onclick="closeModal()">Продолжить смотреть анкеты</button>
+    </div>
+</div>
+
+<script>
+    // Инициализация Telegram Web App
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+    }
+
+    // Демо-база учеников Школы №2120
+    const profiles = [
+        { name: "Алина", grade: "10 «А»", building: "ШОП-2", goal: "friend", emoji: "🎨", bio: "Ищу компанию ходить после уроков в кофейню или готовиться к общаге.", interests: ["Рисование", "Кофе", "ЕГЭ"], tg: "alina_2120" },
+        { name: "Максим", grade: "11 «Б»", building: "ШОП-1", goal: "love", emoji: "🏀", bio: "Играю за школьную сборную по баскетболу. Буду рад познакомиться с хорошей девушкой.", interests: ["Баскетбол", "Музыка", "Игры"], tg: "max_basket" },
+        { name: "Соня", grade: "9 «В»", building: "ШОП-4", goal: "chat", emoji: "🎧", bio: "Скучно на переменах, давайте общаться и кидать друг другу мемы!", interests: ["Сериалы", "K-pop", "Прогулки"], tg: "sonya_chat" },
+        { name: "Даня", grade: "10 «Г»", building: "ШОП-3", goal: "friend", emoji: "💻", bio: "Учусь в ИТ-классе. Ищу тиммейтов в CS2 или просто ребят из нашего корпуса.", interests: ["Программирование", "CS2", "Кино"], tg: "danya_it" }
+    ];
+
+    const goalLabels = {
+        love: { text: "❤️ Ищу вторую половинку", class: "goal-love" },
+        friend: { text: "🤝 Ищу друзей", class: "goal-friend" },
+        chat: { text: "💬 Просто пообщаться", class: "goal-chat" }
+    };
+
+    let currentIndex = 0;
+
+    function renderCard() {
+ 
+const container = document.getElementById('card-container');
+const buttons = document.getElementById('action-buttons');
+if (currentIndex >= profiles.length) {
+container.innerHTML = `
+🏫
+Анкеты закончились
+Ты посмотрел всех ребят из Школы №2120. Загляни позже!
+`;
+buttons.classList.add('hidden');
+return;
+}
+const p = profiles[currentIndex];
+const g = goalLabels[p.goal];
+const tagsHtml = p.interests.map(i => <span class="interest">${i}</span>).join('');
+container.innerHTML = `
+
+${p.emoji}
+📍 ${p.building}
+
+
+
+${p.name}
+${p.grade}
+
+${g.text}
+${p.bio}
+${tagsHtml}
+
+`;
+}
+function nextProfile(isLike) {
+if (isLike) {
+const p = profiles[currentIndex];
+document.getElementById('match-text').innerText = У тебя взаимная симпатия с ${p.name} (${p.grade}, ${p.building})!;
+document.getElementById('match-tg-btn').href = https://t.me{p.tg};
+document.getElementById('match-modal').style.display = 'flex';
+}
+currentIndex++;
+renderCard();
+}
+function closeModal() {
+document.getElementById('match-modal').style.display = 'none';
+}
+function switchTab(tab) {
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+if (tab === 'feed') {
+document.querySelectorAll('.tab')[0].classList.add('active');
+document.getElementById('view-feed').classList.remove('hidden');
+document.getElementById('view-profile').classList.add('hidden');
+} else {
+document.querySelectorAll('.tab')[1].classList.add('active');
+document.getElementById('view-feed').classList.add('hidden');
+document.getElementById('view-profile').classList.remove('hidden');
+}
+}
+function saveProfile() {
+const name = document.getElementById('my-name').value || "Ученик 2120";
+alert(Анкета сохранена, ${name}! Теперь ты можешь искать ребят из своей школы.);
+switchTab('feed');
+}
+renderCard();
